@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<title>Jeet Thakore | Data Engineer</title>
+<meta name="description" content="Jeet Thakore, data engineer. Azure Data Factory, Databricks, PySpark, and graph RAG pipelines." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #121212;
+    --panel: #1e1e1e;
+    --card: #262626;
+    --accent: #64ffda;
+    --text: #e6e6e6;
+    --muted: #9aa4ad;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+  body { font-family: 'Poppins', sans-serif; line-height: 1.6; color: var(--text); background: var(--bg); }
+  a { color: var(--accent); }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* Nav */
+  .navbar { position: fixed; top: 0; width: 100%; background: rgba(30,30,30,0.92); backdrop-filter: blur(6px);
+            padding: 1rem 2rem; box-shadow: 0 2px 4px rgba(0,0,0,0.3); z-index: 1000;
+            display: flex; justify-content: flex-end; align-items: center; }
+  .brand { color: var(--accent); font-weight: 600; text-decoration: none; font-family: 'JetBrains Mono', monospace; }
+  .nav-links { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+  .nav-links a { text-decoration: none; color: #fff; font-weight: 500; transition: color 0.3s; }
+  .nav-links a:hover { color: var(--accent); }
+
+  section { padding: 4rem 2rem; background: var(--panel); }
+  section:nth-of-type(even) { background: var(--bg); }
+  .container { max-width: 1000px; margin: 0 auto; }
+  .section-title { font-size: 2rem; margin-bottom: 2rem; color: var(--accent); position: relative; display: inline-block; }
+  .section-title::after { content: ''; position: absolute; width: 100%; height: 2px; bottom: 0; left: 0;
+                          background: var(--accent); transform: scaleX(0); transform-origin: bottom right; transition: transform 0.3s ease-out; }
+  .section-title:hover::after { transform: scaleX(1); transform-origin: bottom left; }
+
+  /* Hero */
+  .hero { min-height: 100vh; display: flex; align-items: center; padding-top: 6rem; background: var(--bg);
+          background-image: radial-gradient(rgba(100,255,218,0.07) 1px, transparent 1px); background-size: 22px 22px; }
+  .hero-grid { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 3rem; align-items: center; }
+  .profile-img { width: 220px; height: 220px; border-radius: 50%; object-fit: cover; border: 3px solid var(--accent);
+                 animation: glow 1.5s ease-in-out infinite alternate; }
+  @keyframes glow { from { box-shadow: 0 0 8px var(--accent); } to { box-shadow: 0 0 28px var(--accent); } }
+  .eyebrow { color: var(--accent); font-size: 0.95rem; margin-bottom: 0.5rem; }
+  .hero h1 { font-size: 3.2rem; line-height: 1.25; font-weight: 700; color: #fff; }
+  .scramble { color: var(--accent); display: block; height: 1.25em; white-space: nowrap; overflow: visible; }
+  .scramble .dud { color: rgba(100,255,218,0.4); }
+  @keyframes blink { 50% { border-color: transparent; } }
+  .hero p.lead { color: var(--muted); margin-top: 1rem; max-width: 700px; }
+  .hero p.lead span { display: block; margin-bottom: 0.4rem; }
+
+  /* Pipeline strip */
+  .pipeline { display: flex; align-items: center; gap: 0; margin-top: 2.2rem; flex-wrap: wrap; }
+  .stage { border: 1px solid var(--accent); color: var(--accent); background: rgba(100,255,218,0.06);
+           padding: 0.35rem 0.8rem; border-radius: 6px; font-size: 0.8rem; white-space: nowrap; }
+  .pipe { position: relative; width: 42px; height: 2px; background: rgba(100,255,218,0.3); overflow: hidden; }
+  .pipe::after { content: ''; position: absolute; top: -2px; left: -8px; width: 6px; height: 6px; border-radius: 50%;
+                 background: var(--accent); animation: flow 1.4s linear infinite; }
+  .pipe:nth-of-type(4)::after { animation-delay: 0.3s; } .pipe:nth-of-type(6)::after { animation-delay: 0.6s; }
+  .pipe:nth-of-type(8)::after { animation-delay: 0.9s; }
+  @keyframes flow { to { left: 48px; } }
+
+
+  .btn-row { display: flex; gap: 1rem; margin-top: 2rem; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 0.7rem 1.4rem; border-radius: 4px; text-decoration: none; font-weight: 500;
+         border: 1px solid var(--accent); transition: all 0.2s; }
+  .btn.primary { background: var(--accent); color: #121212; }
+  .btn.ghost { color: var(--accent); }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(100,255,218,0.3); }
+
+  /* Metrics: pipeline drops into circles */
+  .drop { position: relative; height: 48px; }
+  .drop .ln { position: absolute; background: rgba(100,255,218,0.18); }
+  .drop .dot { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+               box-shadow: 0 0 10px var(--accent); opacity: 0; }
+  .circles { display: flex; gap: 2.2rem; }
+  .circle { width: 132px; height: 132px; border-radius: 50%; background: var(--card); border: 2px solid rgba(100,255,218,0.2);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+            transition: border-color 0.4s, box-shadow 0.4s, transform 0.4s; }
+  .circle.hit { border-color: var(--accent); box-shadow: 0 0 22px rgba(100,255,218,0.35); transform: scale(1.04); }
+  .circle b { font-size: 1.45rem; color: #fff; font-family: 'JetBrains Mono', monospace; line-height: 1.2; }
+  .circle span { font-size: 0.72rem; color: var(--muted); line-height: 1.3; margin-top: 0.2rem; }
+
+  /* Collage */
+  .collage-banner { display: flex; justify-content: center; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .collage-banner img { height: 280px; width: auto; max-width: 100%; object-fit: cover; border-radius: 8px;
+                        transition: transform 0.3s; }
+  .collage-banner img:hover { transform: scale(1.03); }
+
+  /* Experience timeline */
+  .timeline { position: relative; padding-left: 2rem; }
+  .timeline::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: rgba(100,255,218,0.12); }
+  .tl-fill { position: absolute; left: 0; top: 0; width: 2px; height: 0; background: var(--accent);
+             box-shadow: 0 0 8px var(--accent); transition: height 0.15s linear; }
+  .job { position: relative; margin-bottom: 1.4rem; padding: 1.1rem 1.3rem; background: var(--card); border-radius: 8px;
+         border: 1px solid transparent; transition: border-color 0.3s, transform 0.3s; }
+  .job:hover { border-color: rgba(100,255,218,0.5); transform: translateX(6px); }
+  .job::before { content: ''; position: absolute; left: calc(-2rem - 6px); top: 1.4rem; width: 12px; height: 12px;
+                 border-radius: 50%; background: var(--bg); border: 2px solid var(--accent); transition: background 0.3s; }
+  .job.in::before { background: var(--accent); animation: ping 1.2s ease-out 1; }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(100,255,218,0.7); } 100% { box-shadow: 0 0 0 14px rgba(100,255,218,0); } }
+  .job h3 { color: #fff; font-size: 1.1rem; }
+  .job .meta { color: var(--muted); font-size: 0.88rem; margin-bottom: 0.4rem; }
+  .job .meta strong { color: var(--accent); font-weight: 500; }
+  .job-desc { color: var(--text); font-size: 0.95rem; }
+  .owned { color: var(--accent); font-weight: 500; }
+  .reveal { opacity: 0; transform: translateX(-30px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  .reveal.in:hover { transform: translateX(6px); }
+  .stack span { opacity: 0; transform: translateY(6px); transition: opacity 0.4s, transform 0.4s; }
+  .job.in .stack span { opacity: 1; transform: none; }
+  .project-card .stack span { opacity: 1; transform: none; }
+  .stack { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+  .stack span { font-size: 0.72rem; color: var(--accent); border: 1px solid rgba(100,255,218,0.4); padding: 0.1rem 0.55rem; border-radius: 12px; }
+
+  /* Education */
+  .education-item { display: flex; align-items: center; margin-bottom: 2rem; }
+  .education-logo { width: 80px; height: 80px; margin-right: 1.2rem; object-fit: contain; border-radius: 8px; }
+  .education-item h3 { color: #fff; }
+  .education-item p { color: var(--muted); }
+  .certs { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; }
+  .cert { background: var(--card); border: 1px solid var(--accent); border-radius: 6px; padding: 0.7rem 1rem; font-size: 0.9rem; }
+  .cert b { color: var(--accent); }
+
+  /* Projects */
+  .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+  .project-card { border: 1px solid rgba(100,255,218,0.5); padding: 1.4rem; border-radius: 8px; background: var(--card);
+                  transition: transform 0.3s, box-shadow 0.3s; display: flex; flex-direction: column; }
+  .project-card:hover { transform: translateY(-4px); box-shadow: 0 6px 20px rgba(100,255,218,0.15); }
+  .project-flow { font-size: 0.75rem; color: var(--accent); margin-bottom: 0.8rem; }
+  .project-title { font-size: 1.1rem; margin-bottom: 0.5rem; }
+  .project-title a { color: #fff; text-decoration: none; }
+  .project-title a:hover { color: var(--accent); }
+  .project-card p { color: var(--muted); font-size: 0.92rem; flex: 1; }
+
+  /* Skills */
+  .skill-group { margin-bottom: 1.5rem; }
+  .skill-group h4 { color: var(--muted); font-weight: 500; margin-bottom: 0.6rem; font-size: 0.95rem; }
+  .skills-grid { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+  .skill-tag { background: var(--card); padding: 0.4rem 0.9rem; border-radius: 20px; border: 1px solid var(--accent);
+               color: var(--accent); font-size: 0.88rem; transition: all 0.3s; }
+  .skill-tag:hover { box-shadow: 0 0 16px rgba(100,255,218,0.5); transform: translateY(-2px); }
+
+  /* Blog + contact */
+  .blog-img { max-width: 360px; width: 100%; border-radius: 8px; margin-top: 1.5rem; }
+  .contact-info { text-align: center; }
+  .contact-info p { color: var(--muted); margin-top: 1rem; }
+  .custom-link { color: var(--accent); text-decoration: none; position: relative; }
+  .custom-link::before { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background: var(--accent); transition: width 0.3s; }
+  .custom-link:hover::before { width: 100%; }
+  footer { text-align: center; padding: 1.5rem; color: var(--muted); font-size: 0.8rem; background: var(--bg); }
+
+  @media (max-width: 800px) {
+    .navbar { flex-direction: column; gap: 0.5rem; padding: 0.8rem 1rem; }
+    .nav-links { justify-content: center; gap: 0.9rem; font-size: 0.85rem; }
+    .hero { padding-top: 9rem; }
+    .hero-grid { grid-template-columns: minmax(0, 1fr); text-align: center; gap: 1.5rem; }
+    .profile-img { margin: 0 auto; width: 170px; height: 170px; }
+    .hero h1 { font-size: 2.2rem; }
+    .scramble { height: 2.5em; white-space: normal; }
+    .pipeline, .btn-row { justify-content: center; }
+    .pipeline { flex-wrap: nowrap; }
+    .stage { font-size: 0.6rem; padding: 0.25rem 0.4rem; }
+    .pipe { width: 12px; }
+    .drop { display: none; }
+    .circles { justify-content: center; gap: 0.8rem; margin-top: 1.6rem; }
+    .circle { width: 100px; height: 100px; }
+    .circle b { font-size: 1.1rem; }
+    .circle span { font-size: 0.6rem; }
+    @keyframes flow { to { left: 18px; } }
+    .collage-banner img { height: auto; width: 100%; max-width: 420px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-links">
+    <a href="#experience">Experience</a>
+    <a href="#projects">Projects</a>
+    <a href="#skills">Skills</a>
+    <a href="#education">Education</a>
+    <a href="#MyBlog">Blog</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- INTRO -->
+<section id="about" class="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <img src="profile.jpg" alt="Jeet Thakore" class="profile-img">
+      <div>
+        <p class="eyebrow mono">Jeet Thakore | Data Engineer | United States</p>
+        <h1>Messy data in.<span class="scramble" id="scramble">Clean tables out.</span></h1>
+        <p class="lead">
+          <span>Data engineer with 3 years of experience in Azure Data Factory, Databricks, and PySpark (specialized in healthcare datasets).</span>
+          <span>My pipelines feed two kinds of consumers: analytics teams at TCS and Astellas, and RAG systems at ShopTaki.</span>
+          <span>MS in Information Management from the University of Illinois Urbana-Champaign (UIUC).</span>
+        </p>
+
+
+        <div class="btn-row">
+          <a href="https://github.com/JeetThakore" target="_blank" class="btn primary">GitHub</a>
+          <a href="https://www.linkedin.com/in/jeetthakore/" target="_blank" class="btn ghost">LinkedIn</a>
+        </div>
+        <div class="pipeline mono" aria-hidden="true">
+          <span class="stage">raw files</span><span class="pipe"></span>
+          <span class="stage">bronze</span><span class="pipe"></span>
+          <span class="stage">silver</span><span class="pipe"></span>
+          <span class="stage">gold</span><span class="pipe"></span>
+          <span class="stage" id="pipeSrc">analytics + RAG</span>
+        </div>
+        <div class="drop" id="drop" aria-hidden="true"></div>
+        <div class="circles" id="circles">
+          <div class="circle"><b data-to="500" data-suf="M+">0</b><span>claims rows<br>processed</span></div>
+          <div class="circle"><b data-to="6" data-suf=" TB">0</b><span>storage<br>reclaimed</span></div>
+          <div class="circle"><b data-to="98" data-suf="%">0</b><span>SLA<br>attainment</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- COLLAGE -->
+<section id="collage">
+  <div class="container">
+    <div class="collage-banner">
+      <img src="photo1.jpg" alt="Jeet presenting a data model">
+      <img src="photo2.jpg" alt="Jeet at UIUC graduation">
+      <img src="photo3.jpg" alt="Jeet with the UIUC Chancellor and the University of Illinois System President">
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="container">
+    <h2 class="section-title">Experience</h2>
+    <div class="timeline" id="timeline">
+      <div class="tl-fill"></div>
+
+      <div class="job reveal">
+        <h3>Data Engineer, AI/ML (Contract)</h3>
+        <p class="meta"><strong>ShopTaki</strong> | Jun 2026 - Present</p>
+        <p class="job-desc"><span class="owned">What I owned:</span> the ingestion and retrieval layer for a graph RAG product. Documents go into Neo4j and Pinecone, and hybrid search feeds the LLM.</p>
+        <div class="stack"><span>Neo4j</span><span>Pinecone</span><span>spaCy</span><span>RAG</span></div>
+      </div>
+
+      <div class="job reveal">
+        <h3>Data Engineer (Contract)</h3>
+        <p class="meta"><strong>Astellas Pharma</strong> | Jun 2025 - Aug 2025</p>
+        <p class="job-desc"><span class="owned">What I owned:</span> specialty pharmacy feeds on one reusable ADF pipeline, with duplicates under 0.5% across 6M records.</p>
+        <div class="stack"><span>PySpark</span><span>Databricks</span><span>ADF</span></div>
+      </div>
+
+      <div class="job reveal">
+        <h3>Data Engineer</h3>
+        <p class="meta"><strong>Tata Consultancy Services</strong> | Jul 2022 - May 2024</p>
+        <p class="job-desc"><span class="owned">What I owned:</span> a Delta Lake medallion platform for pharma claims data. The weekly load went from 3 hours to 40 minutes.</p>
+        <div class="stack"><span>Azure Data Factory</span><span>Delta Lake</span><span>Unity Catalog</span><span>Terraform</span></div>
+      </div>
+
+      <div class="job reveal">
+        <h3>Growth Cohort Lead</h3>
+        <p class="meta"><strong>UIUC</strong> | Jan 2026 - May 2026</p>
+        <p class="job-desc"><span class="owned">What I owned:</span> engagement for 180 students and coaching for 20 across 2 cohorts.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="container">
+    <h2 class="section-title">Projects</h2>
+    <div class="projects-grid">
+
+      <div class="project-card">
+        <p class="project-flow mono">REST API &rarr; Kafka &rarr; Spark &rarr; PostgreSQL</p>
+        <h3 class="project-title"><a href="https://github.com/JeetThakore/Containerized-Data-Pipeline-Real-Time-API-Streaming-with-Kafka-Spark-Airflow-PostgreSQL" target="_blank">Fault-Tolerant Streaming Platform</a></h3>
+        <p>Containerized ETL pipeline that streams REST API data through Kafka, transforms it in Spark, and loads it into PostgreSQL. Airflow DAGs schedule the tasks, and Kafka queuing decouples ingestion from processing.</p>
+        <div class="stack"><span>Kafka</span><span>Spark</span><span>Airflow</span><span>Docker</span></div>
+      </div>
+
+      <div class="project-card">
+        <p class="project-flow mono">Kafka &rarr; S3 &rarr; Airbyte &rarr; Snowflake &rarr; dbt</p>
+        <h3 class="project-title"><a href="https://github.com/JeetThakore/Real-Time-Heart-Rate-ELT-Pipeline-Kafka-Streaming-to-Snowflake-with-Airbyte-dbt-Dagster-Tableau" target="_blank">Real-Time Heart Rate ELT Pipeline</a></h3>
+        <p>Streams simulated IoT heart rate data through Confluent Kafka into S3, then loads it into Snowflake incrementally with Airbyte CDC. dbt models a star schema with SCD Type 2 dimensions, scheduled daily in Dagster Cloud.</p>
+        <div class="stack"><span>Confluent Kafka</span><span>Snowflake</span><span>dbt</span><span>Dagster</span><span>Tableau</span></div>
+      </div>
+
+      <div class="project-card">
+        <p class="project-flow mono">1,500+ docs &rarr; FAISS &rarr; FLAN-T5 &rarr; Streamlit</p>
+        <h3 class="project-title"><a href="https://github.com/JeetThakore/UIUC-Student-Assist-Fine-Tuned-AI-Chatbot-" target="_blank">UIUC Student Assist</a></h3>
+        <p>RAG question-answering tool over 1,500+ university documents. Solo project using LangChain, FAISS retrieval, and a fine-tuned Google FLAN-T5 model, served through Streamlit.</p>
+        <div class="stack"><span>RAG</span><span>LangChain</span><span>FAISS</span><span>FLAN-T5</span></div>
+      </div>
+
+
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="container">
+    <h2 class="section-title">Skills</h2>
+    <div class="skill-group">
+      <h4>Data Engineering</h4>
+      <div class="skills-grid">
+        <span class="skill-tag">Python</span><span class="skill-tag">SQL</span><span class="skill-tag">PySpark</span>
+        <span class="skill-tag">Azure Databricks</span><span class="skill-tag">Azure Data Factory</span><span class="skill-tag">Delta Lake</span>
+        <span class="skill-tag">Apache Airflow</span><span class="skill-tag">Kafka</span><span class="skill-tag">dbt</span>
+        <span class="skill-tag">Snowflake</span><span class="skill-tag">Terraform</span>
+      </div>
+    </div>
+    <div class="skill-group">
+      <h4>LLM and RAG</h4>
+      <div class="skills-grid">
+        <span class="skill-tag">RAG</span><span class="skill-tag">LLMs</span><span class="skill-tag">Embeddings</span>
+        <span class="skill-tag">Vector Databases</span><span class="skill-tag">Pinecone</span><span class="skill-tag">FAISS</span>
+        <span class="skill-tag">Neo4j</span><span class="skill-tag">Knowledge Graphs</span><span class="skill-tag">Hybrid Search</span>
+        <span class="skill-tag">LangChain</span><span class="skill-tag">spaCy</span><span class="skill-tag">Entity Extraction</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="container">
+    <h2 class="section-title">Education</h2>
+    <div class="education-item">
+      <img src="uiuc_logo.png" alt="UIUC logo" class="education-logo">
+      <div>
+        <h3>University of Illinois Urbana-Champaign</h3>
+        <p>MS in Information Management | GPA 3.81/4.00</p>
+        <p>Aug 2024 - May 2026</p>
+      </div>
+    </div>
+    <div class="education-item">
+      <img src="iitram_logo.png" alt="IITRAM logo" class="education-logo">
+      <div>
+        <h3>Institute of Infrastructure Technology Research and Management</h3>
+        <p>B.Tech in Electrical Engineering | GPA 3.84/4.00</p>
+        <p>Aug 2018 - May 2022</p>
+      </div>
+    </div>
+    <div class="certs">
+      <div class="cert"><b>DP-100</b> Microsoft Certified Azure Data Scientist Associate</div>
+      <div class="cert"><b>PL-300</b> Microsoft Certified Power BI Data Analyst Associate</div>
+    </div>
+  </div>
+</section>
+
+<!-- BLOG -->
+<section id="MyBlog">
+  <div class="container">
+    <h2 class="section-title">Blog</h2>
+    <p>DataGlide is my blog on data science: learning roadmaps for statistics, curated resource lists, and practical notes for people starting out.</p>
+    <div class="btn-row"><a href="https://dataglide.blogspot.com/" target="_blank" class="btn primary">Read DataGlide</a></div>
+    <img src="dataglide.jpg" alt="DataGlide blog" class="blog-img">
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <h2 class="section-title">Contact</h2>
+    <div class="contact-info">
+      <p>Email</p>
+      <a href="mailto:jeetthakore@outlook.com" class="custom-link">jeetthakore@outlook.com</a>
+      <p>LinkedIn</p>
+      <a href="https://www.linkedin.com/in/jeetthakore/" target="_blank" class="custom-link">linkedin/jeetthakore</a>
+      <p>GitHub</p>
+      <a href="https://github.com/JeetThakore" target="_blank" class="custom-link">github/JeetThakore</a>
+    </div>
+  </div>
+</section>
+
+<footer>&copy; 2026 Jeet Thakore</footer>
+
+<script>
+  // Headline: scramble decode between phrases
+  (function () {
+    const phrases = ["Clean tables out.", "Ranked context out.", "Fast dashboards out.", "Grounded answers out."];
+    const chars = "ABCDEFGHKMNPRSTXZ0123456789#%&";
+    const el = document.getElementById("scramble");
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    let i = 0;
+    (async function loop() {
+      while (true) {
+        await sleep(2200);
+        const from = phrases[i], to = phrases[(i = (i + 1) % phrases.length)];
+        const n = Math.max(from.length, to.length);
+        const q = [...Array(n)].map((_, k) => ({ from: from[k] || "", to: to[k] || "",
+          s: Math.floor(Math.random() * 15), e: 15 + Math.floor(Math.random() * 25) }));
+        for (let f = 0; f <= 42; f++) {
+          el.innerHTML = q.map(c => (c.to === " " || f >= c.e) ? c.to : f >= c.s
+            ? '<span class="dud">' + chars[Math.floor(Math.random() * chars.length)] + "</span>"
+            : c.from).join("");
+          await sleep(30);
+        }
+      }
+    })();
+  })();
+
+  // Experience: reveal cards and fill the timeline on scroll
+  const jobs = document.querySelectorAll('.job');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        e.target.querySelectorAll('.stack span').forEach((t, k) => t.style.transitionDelay = (0.3 + k * 0.08) + 's');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.3 });
+  jobs.forEach(j => io.observe(j));
+
+  const tl = document.getElementById('timeline'), fill = tl.querySelector('.tl-fill');
+  function fillLine() {
+    const r = tl.getBoundingClientRect(), vh = window.innerHeight;
+    const pct = Math.min(1, Math.max(0, (vh * 0.7 - r.top) / r.height));
+    fill.style.height = (pct * 100) + '%';
+  }
+  window.addEventListener('scroll', fillLine, { passive: true });
+  fillLine();
+
+  // Metrics loop: dots travel from the pipeline into each circle, then the number counts up
+  (function () {
+    const drop = document.getElementById('drop'), src = document.getElementById('pipeSrc');
+    const circles = [...document.querySelectorAll('#circles .circle')];
+    const ease = t => 1 - Math.pow(1 - t, 3);
+    let visible = true, running = false;
+
+    function count(el, ms) {
+      const to = +el.dataset.to, suf = el.dataset.suf || '', t0 = performance.now();
+      (function f(now) {
+        const p = Math.min(1, (now - t0) / ms);
+        el.textContent = Math.round(to * ease(p)) + suf;
+        if (p < 1) requestAnimationFrame(f);
+      })(t0);
+    }
+    function line(x, y, w, h) { const d = document.createElement('div'); d.className = 'ln';
+      Object.assign(d.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); drop.appendChild(d); }
+
+    function cycle() {
+      if (!visible) { running = false; return; }
+      running = true;
+      drop.innerHTML = '';
+      circles.forEach(c => { c.classList.remove('hit'); c.querySelector('b').textContent = '0'; });
+      const mobile = getComputedStyle(drop).display === 'none';
+      let done = 0;
+      const land = c => { c.classList.add('hit'); count(c.querySelector('b'), 1100);
+        if (++done === circles.length) setTimeout(cycle, 3200); };
+      if (mobile) { circles.forEach((c, i) => setTimeout(() => land(c), 400 + i * 450)); return; }
+
+      const dr = drop.getBoundingClientRect(), sr = src.getBoundingClientRect();
+      const sx = sr.left + sr.width / 2 - dr.left;
+      const xs = circles.map(c => { const r = c.getBoundingClientRect(); return r.left + r.width / 2 - dr.left; });
+      const minX = Math.min(sx, ...xs), maxX = Math.max(sx, ...xs);
+      line(sx, 0, 2, 24); line(minX, 24, maxX - minX + 2, 2); xs.forEach(x => line(x, 24, 2, 24));
+
+      xs.forEach((cx, i) => {
+        const dot = document.createElement('div'); dot.className = 'dot'; drop.appendChild(dot);
+        const pts = [[sx, -6], [sx, 24], [cx, 24], [cx, 52]];
+        const seg = [320, Math.abs(sx - cx) * 0.9 + 120, 260];
+        const start = performance.now() + 300 + i * 450;
+        (function f(now) {
+          let t = now - start;
+          if (t < 0) { requestAnimationFrame(f); return; }
+          let k = 0; while (k < 3 && t > seg[k]) { t -= seg[k]; k++; }
+          if (k >= 3) { dot.remove(); land(circles[i]); return; }
+          const p = t / seg[k], a = pts[k], b = pts[k + 1];
+          dot.style.opacity = 1;
+          dot.style.left = (a[0] + (b[0] - a[0]) * p - 3) + 'px';
+          dot.style.top = (a[1] + (b[1] - a[1]) * p - 3) + 'px';
+          requestAnimationFrame(f);
+        })(performance.now());
+      });
+    }
+
+    // Pause the loop while the hero is off screen
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible && !running) cycle(); },
+      { threshold: 0.2 }).observe(document.getElementById('circles'));
+  })();
+</script>
+</body>
+</html>
